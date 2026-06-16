@@ -1,0 +1,29 @@
+{% macro task_card(task, today) %}
+<div class="task-card {% if task.due_date and task.due_date < today and task.status != 'done' %}task-overdue{% endif %}">
+  <div class="task-card-header">
+    <span class="priority-badge priority-{{ task.priority }}">{{ task.priority }}</span>
+    {% if task.due_date %}
+      <span class="due-date {% if task.due_date < today and task.status != 'done' %}due-overdue{% endif %}">
+        {{ task.due_date.strftime('%b %d') }}
+      </span>
+    {% endif %}
+  </div>
+  <h3 class="task-title">{{ task.title }}</h3>
+  {% if task.description %}
+    <p class="task-desc">{{ task.description|truncate(80) }}</p>
+  {% endif %}
+  <div class="task-actions">
+    <a href="{{ url_for('tasks.edit_task', task_id=task.id) }}" class="btn btn-xs btn-secondary">Edit</a>
+    <form method="POST" action="{{ url_for('tasks.delete_task', task_id=task.id) }}" class="inline-form" onsubmit="return confirm('Delete this task?')">
+      <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+    </form>
+    <form method="POST" action="{{ url_for('tasks.update_status', task_id=task.id) }}" class="inline-form status-form">
+      <select name="status" class="status-select" onchange="this.form.submit()">
+        <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>To Do</option>
+        <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+        <option value="done" {% if task.status == 'done' %}selected{% endif %}>Done</option>
+      </select>
+    </form>
+  </div>
+</div>
+{% endmacro %}

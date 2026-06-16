@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TaskFlow{% endblock %}
+{% from '_macros.html' import task_card %}
+{% block content %}
+
+<div class="summary-bar">
+  <div class="summary-card">
+    <span class="summary-num">{{ total }}</span>
+    <span class="summary-label">Total Tasks</span>
+  </div>
+  <div class="summary-card">
+    <span class="summary-num">{{ todo|length }}</span>
+    <span class="summary-label">To Do</span>
+  </div>
+  <div class="summary-card">
+    <span class="summary-num">{{ in_progress|length }}</span>
+    <span class="summary-label">In Progress</span>
+  </div>
+  <div class="summary-card">
+    <span class="summary-num">{{ done|length }}</span>
+    <span class="summary-label">Done</span>
+  </div>
+  <div class="summary-card summary-card--danger">
+    <span class="summary-num">{{ overdue }}</span>
+    <span class="summary-label">Overdue</span>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('tasks.dashboard') }}" class="filter-bar">
+  <input type="text" name="search" value="{{ search }}" placeholder="Search tasks..." class="form-control filter-search" />
+  <select name="status" class="form-control filter-select">
+    <option value="">All Statuses</option>
+    <option value="todo" {% if filter_status == 'todo' %}selected{% endif %}>To Do</option>
+    <option value="in_progress" {% if filter_status == 'in_progress' %}selected{% endif %}>In Progress</option>
+    <option value="done" {% if filter_status == 'done' %}selected{% endif %}>Done</option>
+  </select>
+  <select name="priority" class="form-control filter-select">
+    <option value="">All Priorities</option>
+    <option value="high" {% if filter_priority == 'high' %}selected{% endif %}>High</option>
+    <option value="medium" {% if filter_priority == 'medium' %}selected{% endif %}>Medium</option>
+    <option value="low" {% if filter_priority == 'low' %}selected{% endif %}>Low</option>
+  </select>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  <a href="{{ url_for('tasks.dashboard') }}" class="btn btn-ghost">Clear</a>
+</form>
+
+<div class="kanban-board">
+  <div class="kanban-col">
+    <div class="kanban-col-header kanban-todo">
+      <span>To Do</span><span class="badge-count">{{ todo|length }}</span>
+    </div>
+    {% if todo %}
+      {% for task in todo %}{{ task_card(task, today) }}{% endfor %}
+    {% else %}
+      <div class="empty-state">No tasks here yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="kanban-col">
+    <div class="kanban-col-header kanban-inprogress">
+      <span>In Progress</span><span class="badge-count">{{ in_progress|length }}</span>
+    </div>
+    {% if in_progress %}
+      {% for task in in_progress %}{{ task_card(task, today) }}{% endfor %}
+    {% else %}
+      <div class="empty-state">Nothing in progress.</div>
+    {% endif %}
+  </div>
+
+  <div class="kanban-col">
+    <div class="kanban-col-header kanban-done">
+      <span>Done</span><span class="badge-count">{{ done|length }}</span>
+    </div>
+    {% if done %}
+      {% for task in done %}{{ task_card(task, today) }}{% endfor %}
+    {% else %}
+      <div class="empty-state">No completed tasks.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
